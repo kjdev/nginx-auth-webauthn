@@ -16,6 +16,7 @@ Initial release. Once a public key is registered in Redis, the full path of asse
 - `/webauthn/verify` endpoint (`auth_webauthn_verify_handler`) — assertion verification and session JWT issuance
 - Redis-based challenge store (`{prefix}chal:{raw}`). Atomic single-use consumption via `GETDEL` (Redis 6.2+) and native TTL expiry via `SET ... EX`. All nodes reference the same challenge set, so it scales out behind a load balancer
 - Session JWT cookie issuance (HS256 / RS256 / ES256). `alg` is fixed at startup and `alg=none` is rejected
+- Startup check of the session JWT signing key: nginx fails to start when the key cannot be used with `auth_webauthn_jwt_alg`
 - Directive set (RP ID / origin / Redis connection / JWT and cookie settings / clone detection, etc.)
 - NGINX variables `$webauthn_user_id` / `$webauthn_credential_id` / `$webauthn_auth_status` / `$webauthn_jwt_exp`
 - Upstream propagation of authentication information via `auth_webauthn_set_header`
@@ -62,7 +63,7 @@ Initial release. Once a public key is registered in Redis, the full path of asse
 
 - nginx 1.24.0+ (cookie parsing falls back to the older API on nginx before 1.29.6)
 - OpenSSL 3.0+ / hiredis / libcbor (CLI) / jansson (via nxe-json)
-- submodules: `nxe-json` (JSON) / `nxe-jwx` 0.4.0+ (JWT)
+- submodules: `nxe-json` 0.6.0+ (JSON) / `nxe-jwx` 0.8.0+ (JWT)
 
 ## Related documents
 
