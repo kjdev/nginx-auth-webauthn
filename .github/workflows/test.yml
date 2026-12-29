@@ -114,6 +114,7 @@ jobs:
             make \
             musl-dev \
             nginx \
+            openssl \
             openssl-dev \
             pcre2-dev \
             perl-dev \
