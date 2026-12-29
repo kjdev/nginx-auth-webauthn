@@ -214,8 +214,12 @@ Context: http, server, location
 
 The JWT signing key file. Its content differs depending on `auth_webauthn_jwt_alg`:
 
-- `HS256` — a random key of 32 bytes or more (raw byte sequence)
-- `RS256` / `ES256` — a private key in PEM format
+- `HS256` — a random key of 32 bytes or more (raw byte sequence). A value containing `-----BEGIN` is refused
+- `RS256` — an RSA private key in PEM format, 2048 to 16384 bits, with an odd public exponent of at least 3 and at most 64 bits. RSA-PSS keys are refused
+- `ES256` — a P-256 private key in PEM format
+
+nginx signs once with the key while loading the configuration and fails to start if the key cannot be used with the algorithm.
+Passphrase-protected private keys are not supported.
 
 Permissions 0600 are recommended. It is used both for JWT signing on successful Assertion verification and for JWT verification at the protection gate (for asymmetric keys, the public key derived from the private key).
 

@@ -49,6 +49,7 @@ access_log /var/log/nginx/access.log webauthn;
 |---|---|
 | `auth_webauthn` directive is not allowed here | Written in the `http` block. It is for `server` / `location` only |
 | Invalid `jwt_alg` | Something other than `HS256` / `RS256` / `ES256` specified |
+| `"<file>" cannot be used to sign with <alg>` | The key does not meet the requirements of `auth_webauthn_jwt_alg`. See `auth_webauthn_jwt_secret_file` in [DIRECTIVES](DIRECTIVES.md). When a parent block has `auth_webauthn on`, a child block inherits the parent's key and ignores its own `auth_webauthn_jwt_secret_file`, so check the parent's key too |
 
 ## Cannot connect to Redis
 
