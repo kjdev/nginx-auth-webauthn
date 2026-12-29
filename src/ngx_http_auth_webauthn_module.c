@@ -653,6 +653,31 @@ ngx_http_auth_webauthn_derive_pub_pem(ngx_conf_t *cf, ngx_str_t *priv,
 }
 
 
+/*
+ * Sign once with the configured key and alg, so a key the encoder refuses
+ * fails at startup instead of turning every login into a 500.
+ */
+static ngx_int_t
+ngx_http_auth_webauthn_check_jwt_key(ngx_conf_t *cf,
+    ngx_http_auth_webauthn_loc_conf_t *wlcf)
+{
+    ngx_str_t claims = ngx_string("{}");
+    ngx_str_t token;
+
+    if (nxe_jwx_encode(cf->temp_pool, &wlcf->jwt_alg, NULL, &claims,
+                       &wlcf->jwt_secret, &token)
+        != NGX_OK)
+    {
+        ngx_conf_log_error(NGX_LOG_EMERG, cf, 0,
+                           "auth_webauthn: \"%V\" cannot be used to sign with "
+                           "%V", &wlcf->jwt_secret_file, &wlcf->jwt_alg);
+        return NGX_ERROR;
+    }
+
+    return NGX_OK;
+}
+
+
 static char *
 ngx_http_auth_webauthn_merge_loc_conf(ngx_conf_t *cf, void *parent, void *child)
 {
@@ -733,6 +758,14 @@ ngx_http_auth_webauthn_merge_loc_conf(ngx_conf_t *cf, void *parent, void *child)
                 return NGX_CONF_ERROR;
             }
         }
+    }
+
+    /* Outside the load above: an inherited key may be paired with another alg */
+    if ((conf->auth || conf->verify_handler)
+        && conf->jwt_secret.len > 0
+        && ngx_http_auth_webauthn_check_jwt_key(cf, conf) != NGX_OK)
+    {
+        return NGX_CONF_ERROR;
     }
 
     return NGX_CONF_OK;
